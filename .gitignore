@@ -6,3 +6,8 @@ __pycache__/
 local_db.json
 *.png
 .streamlit/
+company_docs.json
+stitch_*/
+*.zip
+test_deploy_env/
+.agents/

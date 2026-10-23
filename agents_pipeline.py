@@ -68,10 +68,51 @@ def run_company_research_agent(company_name: str, primary_country: str, existing
     
     response = run_llm_completion(prompt, system_prompt="You are a corporate research agent.", temperature=0.2)
     
+    # Known company domains to prevent broken links
+    KNOWN_DOMAINS = {
+        "paytm": "https://paytm.com",
+        "phonepe": "https://www.phonepe.com",
+        "razorpay": "https://razorpay.com",
+        "cred": "https://cred.club",
+        "groww": "https://groww.in",
+        "zerodha": "https://zerodha.com",
+        "hdfc bank": "https://www.hdfcbank.com",
+        "hdfc": "https://www.hdfcbank.com",
+        "icici bank": "https://www.icicibank.com",
+        "icici": "https://www.icicibank.com",
+        "sbi": "https://www.sbi.co.in",
+        "axis bank": "https://www.axisbank.com",
+        "kotak mahindra": "https://www.kotak.com",
+        "kotak": "https://www.kotak.com",
+        "muthoot finance": "https://www.muthootfinance.com",
+        "bajaj finance": "https://www.bajajfinserv.in",
+        "bajaj finserv": "https://www.bajajfinserv.in",
+        "revolut": "https://www.revolut.com",
+        "stripe": "https://stripe.com",
+        "monzo": "https://monzo.com"
+    }
+    
+    clean_cname = company_name.lower().strip()
+    discovered_url = ""
+    for k, u in KNOWN_DOMAINS.items():
+        if k == clean_cname or k in clean_cname or clean_cname in k:
+            discovered_url = u
+            break
+            
+    if not discovered_url and search_results:
+        for s in search_results:
+            u = s.get("url", "")
+            if u and ("http" in u) and ("rbi.org" not in u) and ("egazette.gov" not in u) and ("duckduckgo" not in u):
+                discovered_url = u
+                break
+                
+    if not discovered_url:
+        discovered_url = f"https://www.{company_name.lower().replace(' ', '')}.com"
+
     default_profile = {
         "company_name": company_name,
         "primary_country": primary_country,
-        "website_url": f"https://www.{company_name.lower().replace(' ', '')}.com",
+        "website_url": discovered_url,
         "company_type": "Fintech",
         "industry": "Financial Services",
         "services": [f"{company_name} Core Services", f"{company_name} Financial Operations"],
@@ -90,6 +131,13 @@ def run_company_research_agent(company_name: str, primary_country: str, existing
         res["services"] = [f"{company_name} Services"]
     if not res.get("operating_countries") or not isinstance(res.get("operating_countries"), list):
         res["operating_countries"] = [primary_country]
+        
+    # Ensure website_url is valid and prioritizes known/discovered accurate domain
+    if clean_cname in KNOWN_DOMAINS or not res.get("website_url") or not str(res.get("website_url", "")).startswith("http"):
+        res["website_url"] = discovered_url
+    elif "icici.com" in str(res.get("website_url", "")):
+        res["website_url"] = "https://www.icicibank.com"
+        
     res["sources"] = [{"title": s.get("title", "Search result"), "url": s.get("url", "")} for s in search_results]
     return res
 

@@ -149,7 +149,7 @@
             <div class="flex flex-wrap items-center justify-center gap-3">
               <button class="flex items-center gap-2.5 px-6 py-3 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-semibold text-sm transition-all shadow-md active:scale-95 cursor-pointer" onclick="navigateTo('new-scan')">
                 <span class="material-symbols-outlined text-[19px]">add</span>
-                <span>+ Create New Scan</span>
+                <span>Create New Scan</span>
               </button>
               <button class="flex items-center gap-2 px-5 py-3 rounded-lg bg-surface-container-high hover:bg-surface-variant text-on-surface text-sm transition-colors cursor-pointer" onclick="navigateTo('saved-profiles')">
                 <span class="material-symbols-outlined text-[18px] text-on-surface-variant">folder_open</span>
@@ -365,8 +365,15 @@
                 <span class="material-symbols-outlined text-[26px]">domain</span>
               </div>
               <div class="flex flex-col">
-                <h1 class="text-2xl font-bold text-on-surface" id="wsCompanyName">Select a Scan</h1>
-                <p class="text-xs text-on-surface-variant flex items-center gap-2">
+                <div class="flex items-center gap-3">
+                  <h1 class="text-2xl font-bold text-on-surface" id="wsCompanyName">Select a Scan</h1>
+                  <a id="wsWebsiteHeaderLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high hover:bg-surface-variant text-primary text-[11px] font-medium transition-colors border border-surface-container-high/60 cursor-pointer">
+                    <span class="material-symbols-outlined text-[13px]">language</span>
+                    <span>Official Website</span>
+                    <span class="material-symbols-outlined text-[12px] opacity-70">open_in_new</span>
+                  </a>
+                </div>
+                <p class="text-xs text-on-surface-variant flex items-center gap-2 mt-1">
                   <span>Entity ID: <span class="font-code text-on-surface" id="wsProfileId">RW-XXXX</span></span>
                   <span>•</span>
                   <span>Primary: <span class="text-on-surface" id="wsPrimaryCountry">India</span></span>
@@ -478,10 +485,29 @@
             <!-- DOMAIN PROGRESS & EXECUTIVE SUMMARY -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <!-- Domain Bars -->
-              <div class="lg:col-span-6 bg-surface-container rounded-xl p-6 border border-surface-container-high/40 flex flex-col gap-4">
-                <h3 class="font-bold text-sm text-on-surface uppercase tracking-wider">Compliance By Domain</h3>
-                <div class="flex flex-col gap-4" id="overviewDomainBars">
-                  <!-- Dynamically rendered -->
+              <div class="lg:col-span-6 bg-surface-container rounded-xl p-6 border border-surface-container-high/40 flex flex-col justify-between gap-6">
+                <div class="flex flex-col gap-4">
+                  <h3 class="font-bold text-sm text-on-surface uppercase tracking-wider">Compliance By Domain</h3>
+                  <div class="flex flex-col gap-4" id="overviewDomainBars">
+                    <!-- Dynamically rendered -->
+                  </div>
+                </div>
+
+                <!-- Verified Official Website Card -->
+                <div id="overviewWebsiteCard" class="mt-2 p-4 rounded-xl bg-surface-container-low border border-surface-container-high/60 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
+                      <span class="material-symbols-outlined text-[20px]">language</span>
+                    </div>
+                    <div class="flex flex-col min-w-0">
+                      <span class="text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">Verified Company Website</span>
+                      <span class="text-xs font-medium text-on-surface truncate" id="overviewWebsiteHost">No official link available</span>
+                    </div>
+                  </div>
+                  <a id="overviewWebsiteBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold flex items-center gap-1.5 transition-all flex-shrink-0 cursor-pointer shadow-sm">
+                    <span>Visit Official Website</span>
+                    <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+                  </a>
                 </div>
               </div>
 
@@ -659,6 +685,87 @@
     </main>
   </div>
 
+  <!-- FLOATING REGWATCH AI COPILOT CHAT PANEL -->
+  <!-- Launcher FAB -->
+  <button id="rwChatLauncher" class="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-full bg-primary hover:bg-primary-container text-on-primary font-bold text-sm shadow-2xl transition-all hover:scale-105 cursor-pointer" onclick="rwChatToggle()">
+    <span class="material-symbols-outlined text-[20px]">chat</span>
+    <span>Ask RegWatch AI</span>
+  </button>
+
+  <!-- Chat Drawer / Panel -->
+  <aside id="rwChatPanel" class="fixed bottom-6 right-6 z-50 w-full max-w-md h-[620px] max-h-[85vh] bg-surface-container-low border border-surface-container-high/60 rounded-2xl shadow-2xl hidden flex-col overflow-hidden backdrop-blur-xl">
+    <!-- Header -->
+    <div class="flex items-center justify-between px-5 py-3.5 bg-surface-container border-b border-surface-container-high/40">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined text-[18px]">neurology</span>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold text-on-surface">RegWatch Copilot</span>
+            <span class="px-1.5 py-0.2 rounded-full bg-secondary/15 text-secondary text-[10px] font-bold uppercase">AI</span>
+          </div>
+          <span class="text-[11px] text-on-surface-variant" id="rwChatSubtitle">Regulatory Intelligence Assistant</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button class="p-1 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface cursor-pointer" onclick="rwChatToggle()" title="Close chat">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Controls Bar: Context Checkbox & Scope Toggle -->
+    <div class="px-4 py-2.5 bg-surface-container/60 border-b border-surface-container-high/30 flex flex-col gap-2">
+      <div class="flex items-center justify-between flex-wrap gap-2 text-xs">
+        <label class="flex items-center gap-2 cursor-pointer select-none text-on-surface">
+          <input type="checkbox" id="rwChatContextCheckbox" class="rounded accent-primary text-primary focus:ring-0 cursor-pointer" checked onchange="rwChatContextChanged()">
+          <span class="text-[12px] font-medium" id="rwChatContextLabel">Use open scan as context</span>
+        </label>
+        
+        <!-- Scope Toggle (Shown only when a scan is open) -->
+        <div id="rwChatScopeToggle" class="hidden items-center bg-surface-container-lowest p-0.5 rounded-lg border border-surface-container-high/40 text-[11px]">
+          <button type="button" id="rwScopeBtnScan" class="px-2.5 py-1 rounded-md font-medium transition-all bg-primary text-on-primary" onclick="rwSetScope('scan')">This scan</button>
+          <button type="button" id="rwScopeBtnCompany" class="px-2.5 py-1 rounded-md font-medium transition-all text-on-surface-variant hover:text-on-surface" onclick="rwSetScope('company')">All scans</button>
+        </div>
+      </div>
+
+      <!-- Scope Suggestion Chips (Shown when 'All scans' is active) -->
+      <div id="rwScopeChips" class="hidden flex-wrap gap-1.5 pt-1">
+        <button type="button" class="text-[11px] px-2.5 py-1 rounded-md bg-surface-container-high hover:bg-surface-variant text-on-surface border border-surface-container-high/50 cursor-pointer" onclick="rwSendSuggestion('How did our risk score change?')">
+          📈 How did our risk score change?
+        </button>
+        <button type="button" class="text-[11px] px-2.5 py-1 rounded-md bg-surface-container-high hover:bg-surface-variant text-on-surface border border-surface-container-high/50 cursor-pointer" onclick="rwSendSuggestion('Which gaps are new since the last scan?')">
+          🆕 Which gaps are new since the last scan?
+        </button>
+        <button type="button" class="text-[11px] px-2.5 py-1 rounded-md bg-surface-container-high hover:bg-surface-variant text-on-surface border border-surface-container-high/50 cursor-pointer" onclick="rwSendSuggestion('Which gaps did we fix?')">
+          ✅ Which gaps did we fix?
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages Container -->
+    <div id="rwChatMessages" class="flex-1 overflow-y-auto p-4 flex flex-col gap-3 text-xs leading-relaxed">
+      <!-- Welcome message -->
+      <div class="flex items-start gap-2.5 max-w-[90%]">
+        <div class="w-6 h-6 rounded-md bg-primary/20 flex items-center justify-center text-primary flex-shrink-0 mt-0.5">
+          <span class="material-symbols-outlined text-[14px]">smart_toy</span>
+        </div>
+        <div class="p-3 rounded-2xl rounded-tl-sm bg-surface-container border border-surface-container-high/40 text-on-surface">
+          Hello! I can explain specific RBI compliance gaps, analyze your remediation steps, or compare trends across all historical scans for this company. Ask me anything!
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Footer -->
+    <form id="rwChatForm" class="p-3 bg-surface-container border-t border-surface-container-high/40 flex items-center gap-2" onsubmit="rwChatSubmit(event)">
+      <input type="text" id="rwChatInput" class="flex-1 bg-surface-container-lowest border border-surface-container-high/60 px-3.5 py-2.5 rounded-xl text-on-surface text-xs placeholder:text-outline-variant focus:outline-none focus:ring-2 focus:ring-primary/40" placeholder="Ask about RBI obligations, gaps, or trends...">
+      <button type="submit" id="rwChatSendBtn" class="p-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary transition-colors cursor-pointer flex items-center justify-center" title="Send message">
+        <span class="material-symbols-outlined text-[18px]">send</span>
+      </button>
+    </form>
+  </aside>
+
   <!-- APPLICATION LOGIC & API INTEGRATION SCRIPT -->
   <script>
     // Global Application State
@@ -751,7 +858,7 @@
       if (profiles.length === 0) {
         container.innerHTML = `
           <div class="p-8 text-center text-on-surface-variant bg-surface-container-low rounded-xl border border-surface-container-high/40">
-            No compliance scans found in database. Click <b>+ Create New Scan</b> to run your first evaluation!
+            No compliance scans found in database. Click <b>Create New Scan</b> to run your first evaluation!
           </div>`;
         return;
       }
@@ -909,8 +1016,55 @@
       document.getElementById("editProfPrimary").value = p.primary_country || "India";
       document.getElementById("editProfCountries").value = (p.operating_countries || [p.primary_country]).join(", ");
 
+      // Populate Official Website Link
+      let websiteUrl = cProf.website_url || "";
+      if (websiteUrl.includes("icici.com") || websiteUrl.endsWith("icici.com/")) {
+        websiteUrl = "https://www.icicibank.com";
+      }
+      const headerLink = document.getElementById("wsWebsiteHeaderLink");
+      const overviewBtn = document.getElementById("overviewWebsiteBtn");
+      const overviewHost = document.getElementById("overviewWebsiteHost");
+
+      if (websiteUrl && websiteUrl.startsWith("http")) {
+        // Header badge next to company name
+        if (headerLink) {
+          headerLink.href = websiteUrl;
+          headerLink.classList.remove("hidden");
+          headerLink.classList.add("flex");
+        }
+        // Overview tab website card
+        if (overviewBtn) {
+          overviewBtn.href = websiteUrl;
+        }
+        if (overviewHost) {
+          try {
+            overviewHost.innerText = new URL(websiteUrl).hostname;
+          } catch (_) {
+            overviewHost.innerText = websiteUrl;
+          }
+        }
+      } else {
+        // No valid URL — hide header badge, reset overview card
+        if (headerLink) {
+          headerLink.href = "#";
+          headerLink.classList.add("hidden");
+          headerLink.classList.remove("flex");
+        }
+        if (overviewBtn) {
+          overviewBtn.href = "#";
+        }
+        if (overviewHost) {
+          overviewHost.innerText = "No official link available";
+        }
+      }
+
       // Render Gaps Tab
       renderGapsTab(p);
+
+      // Refresh Copilot Chat context / scope bar
+      if (typeof rwUpdateChatScopeUI === "function") {
+        rwUpdateChatScopeUI();
+      }
     }
 
     // Render Global Compliance Matrix
@@ -1286,6 +1440,14 @@
               </div>
             </div>
 
+            <!-- Card Actions -->
+            <div class="flex items-center justify-between pt-1 border-t border-surface-container-high/30 mt-1">
+              <button type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-xs font-semibold transition-colors cursor-pointer" data-gap-index="${i}" data-gap-id="${gapId}" onclick="rwAskAboutGapFromBtn(event, this)">
+                <span class="material-symbols-outlined text-[16px]">chat</span>
+                <span>Ask AI about this gap</span>
+              </button>
+              <span class="text-[11px] font-code text-on-surface-variant">${domain}</span>
+            </div>
 
           </div>
         `;
@@ -1543,6 +1705,351 @@
       openWorkspaceForId(profileId).then(() => {
         navigateTo("new-scan");
       });
+    }
+
+    // ==========================================
+    // REGWATCH AI COPILOT CHAT CLIENT LOGIC
+    // ==========================================
+    let rwChatScope = "scan"; // 'scan' or 'company'
+
+    function rwScanId() {
+      return (currentActiveProfile && currentActiveProfile.profile_id) ? currentActiveProfile.profile_id : null;
+    }
+
+    function rwChatToggle() {
+      const panel = document.getElementById("rwChatPanel");
+      if (!panel) return;
+      if (panel.classList.contains("hidden")) {
+        panel.classList.remove("hidden");
+        panel.classList.add("flex");
+        rwUpdateChatScopeUI();
+        document.getElementById("rwChatInput").focus();
+      } else {
+        panel.classList.add("hidden");
+        panel.classList.remove("flex");
+      }
+    }
+
+    function rwUpdateChatScopeUI() {
+      const scanId = rwScanId();
+      const scopeToggle = document.getElementById("rwChatScopeToggle");
+      const contextCheckbox = document.getElementById("rwChatContextCheckbox");
+      const subtitle = document.getElementById("rwChatSubtitle");
+      const companyName = currentActiveProfile ? (currentActiveProfile.company_name || "Company") : "";
+
+      if (scanId && contextCheckbox && contextCheckbox.checked) {
+        if (scopeToggle) {
+          scopeToggle.classList.remove("hidden");
+          scopeToggle.classList.add("flex");
+          document.getElementById("rwScopeBtnCompany").innerText = `All scans of ${companyName || 'Entity'}`;
+        }
+        if (subtitle) {
+          subtitle.innerText = rwChatScope === "company"
+            ? `Multi-scan history mode (${companyName})`
+            : `Active scan: ${scanId} (${companyName})`;
+        }
+      } else {
+        if (scopeToggle) {
+          scopeToggle.classList.add("hidden");
+          scopeToggle.classList.remove("flex");
+        }
+        const chips = document.getElementById("rwScopeChips");
+        if (chips) chips.classList.add("hidden");
+        if (subtitle) {
+          subtitle.innerText = scanId ? `Active scan: ${scanId}` : "Regulatory Intelligence Assistant";
+        }
+      }
+
+      // Update scope buttons state
+      const btnScan = document.getElementById("rwScopeBtnScan");
+      const btnCompany = document.getElementById("rwScopeBtnCompany");
+      const chips = document.getElementById("rwScopeChips");
+
+      if (rwChatScope === "company" && scanId && contextCheckbox && contextCheckbox.checked) {
+        if (btnScan) {
+          btnScan.className = "px-2.5 py-1 rounded-md font-medium transition-all text-on-surface-variant hover:text-on-surface";
+        }
+        if (btnCompany) {
+          btnCompany.className = "px-2.5 py-1 rounded-md font-medium transition-all bg-primary text-on-primary";
+        }
+        if (chips) {
+          chips.classList.remove("hidden");
+          chips.classList.add("flex");
+        }
+      } else {
+        if (btnScan) {
+          btnScan.className = "px-2.5 py-1 rounded-md font-medium transition-all bg-primary text-on-primary";
+        }
+        if (btnCompany) {
+          btnCompany.className = "px-2.5 py-1 rounded-md font-medium transition-all text-on-surface-variant hover:text-on-surface";
+        }
+        if (chips) {
+          chips.classList.add("hidden");
+          chips.classList.remove("flex");
+        }
+      }
+    }
+
+    function rwSetScope(newScope) {
+      rwChatScope = newScope;
+      rwUpdateChatScopeUI();
+    }
+
+    function rwChatContextChanged() {
+      rwUpdateChatScopeUI();
+    }
+
+    function rwSendSuggestion(text) {
+      const input = document.getElementById("rwChatInput");
+      if (input) {
+        input.value = text;
+        rwChatSend();
+      }
+    }
+
+    // "Ask AI about this gap" Click Handler
+    function rwAskAboutGapFromBtn(event, btn) {
+      if (event) {
+        event.stopPropagation();
+      }
+      const gapIndex = parseInt(btn.getAttribute("data-gap-index"), 10);
+      const gapId = btn.getAttribute("data-gap-id");
+
+      let gapObj = null;
+      if (currentActiveProfile && currentActiveProfile.compliance_results && currentActiveProfile.compliance_results.gaps) {
+        gapObj = currentActiveProfile.compliance_results.gaps[gapIndex];
+      }
+
+      const safeGapId = gapId || (gapObj ? (gapObj.gap_id || gapObj.id) : "GAP");
+      const rawTitle = gapObj ? (gapObj.gap || gapObj.title || gapObj.description || "") : "";
+      const safeTitle = rawTitle.replace(/[\r\n]+/g, " ").trim();
+
+      rwAskAboutGap(safeGapId, safeTitle);
+    }
+
+    function rwAskAboutGap(gapId, gapTitle) {
+      // 1. Opens chat panel if closed
+      const panel = document.getElementById("rwChatPanel");
+      if (panel && panel.classList.contains("hidden")) {
+        rwChatToggle();
+      }
+
+      // 2. Make sure "Use open scan as context" is checked
+      const checkbox = document.getElementById("rwChatContextCheckbox");
+      if (checkbox) {
+        checkbox.checked = true;
+      }
+
+      // Set scope to 'scan' for gap inquiry
+      rwChatScope = "scan";
+      rwUpdateChatScopeUI();
+
+      // 3. Fill prompt & send via rwChatSend with focus_gap_id
+      const titleSnippet = gapTitle ? ` (${gapTitle})` : "";
+      const prompt = `Explain gap ${gapId}${titleSnippet} in simple terms: why it matters, the penalty risk, and the exact steps to fix it.`;
+
+      const input = document.getElementById("rwChatInput");
+      if (input) {
+        input.value = prompt;
+      }
+
+      rwChatSend(gapId);
+    }
+
+    function rwChatSubmit(e) {
+      if (e) e.preventDefault();
+      rwChatSend();
+    }
+
+    async function rwChatSend(focusGapId = null) {
+      const input = document.getElementById("rwChatInput");
+      if (!input) return;
+      const question = input.value.trim();
+      if (!question) return;
+
+      const checkbox = document.getElementById("rwChatContextCheckbox");
+      const useScanContext = checkbox ? checkbox.checked : true;
+      const activeScanId = useScanContext ? rwScanId() : null;
+      const scopeToSend = activeScanId ? rwChatScope : "scan";
+
+      // Append user message bubble
+      appendChatMessage("user", question);
+      input.value = "";
+
+      // Append loading indicator
+      const loadingBubbleId = "chat-loading-" + Date.now();
+      appendChatLoading(loadingBubbleId);
+
+      const sendBtn = document.getElementById("rwChatSendBtn");
+      if (sendBtn) sendBtn.disabled = true;
+
+      try {
+        const payload = {
+          question: question,
+          profile_id: activeScanId,
+          scope: scopeToSend,
+          focus_gap_id: focusGapId || null
+        };
+
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        removeChatLoading(loadingBubbleId);
+
+        if (res.ok && data.success) {
+          appendChatMessage("assistant", data.answer, data.compared_scans);
+        } else {
+          appendChatMessage("assistant", "⚠️ Error: " + (data.detail || "Unable to get an answer from the assistant."));
+        }
+      } catch (err) {
+        removeChatLoading(loadingBubbleId);
+        appendChatMessage("assistant", "⚠️ Network error connecting to chat service: " + err.message);
+      } finally {
+        if (sendBtn) sendBtn.disabled = false;
+        input.focus();
+      }
+    }
+
+    function appendChatMessage(role, text, comparedScans = null) {
+      const container = document.getElementById("rwChatMessages");
+      if (!container) return;
+
+      const isUser = role === "user";
+      const bubble = document.createElement("div");
+      bubble.className = isUser
+        ? "flex items-start justify-end gap-2 max-w-[90%] self-end"
+        : "flex items-start gap-2.5 max-w-[92%] self-start";
+
+      const formattedText = formatChatMessageContent(text);
+
+      let comparedNoteHtml = "";
+      if (!isUser && comparedScans && Array.isArray(comparedScans) && comparedScans.length > 0) {
+        comparedNoteHtml = `
+          <div class="mt-2.5 pt-2 border-t border-surface-container-high/40 text-[10px] text-on-surface-variant font-code flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[13px] text-secondary">compare_arrows</span>
+            <span>Compared scans: <b class="text-on-surface">${comparedScans.join(", ")}</b></span>
+          </div>
+        `;
+      }
+
+      if (isUser) {
+        bubble.innerHTML = `
+          <div class="p-3 rounded-2xl rounded-tr-sm bg-primary text-on-primary text-xs font-medium leading-relaxed">
+            ${formattedText}
+          </div>
+        `;
+      } else {
+        bubble.innerHTML = `
+          <div class="w-6 h-6 rounded-md bg-primary/20 flex items-center justify-center text-primary flex-shrink-0 mt-0.5">
+            <span class="material-symbols-outlined text-[14px]">smart_toy</span>
+          </div>
+          <div class="p-3 rounded-2xl rounded-tl-sm bg-surface-container border border-surface-container-high/40 text-on-surface text-xs leading-relaxed">
+            ${formattedText}
+            ${comparedNoteHtml}
+          </div>
+        `;
+      }
+
+      container.appendChild(bubble);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function appendChatLoading(id) {
+      const container = document.getElementById("rwChatMessages");
+      if (!container) return;
+
+      const bubble = document.createElement("div");
+      bubble.id = id;
+      bubble.className = "flex items-start gap-2.5 max-w-[90%] self-start";
+      bubble.innerHTML = `
+        <div class="w-6 h-6 rounded-md bg-primary/20 flex items-center justify-center text-primary flex-shrink-0 mt-0.5">
+          <span class="material-symbols-outlined text-[14px] animate-spin">progress_activity</span>
+        </div>
+        <div class="p-3 rounded-2xl rounded-tl-sm bg-surface-container border border-surface-container-high/40 text-on-surface-variant text-xs flex items-center gap-2">
+          <span>Analyzing compliance intelligence...</span>
+        </div>
+      `;
+      container.appendChild(bubble);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function removeChatLoading(id) {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatChatMessageContent(rawText) {
+      if (!rawText) return "";
+
+      const lines = rawText.split("\n");
+      const processed = [];
+
+      for (let line of lines) {
+        let trimmed = line.trim();
+
+        // 1. Remove markdown heading hashes (### Title -> Title)
+        if (/^#{1,6}\s+/.test(trimmed)) {
+          trimmed = trimmed.replace(/^#{1,6}\s+/, "");
+          // Render as a clean, bold title line with subtle margin
+          let cleanLine = escapeHtml(trimmed)
+            .replace(/\*\*(.*?)\*\*/g, "$1") // strip inner stars if already heading
+            .replace(/\*(.*?)\*/g, "$1");
+          processed.push(`<div class="font-bold text-on-surface text-[13px] mt-2 mb-1">${cleanLine}</div>`);
+          continue;
+        }
+
+        // 2. Handle bullet lists (- or * or •)
+        if (/^[\*\-\•]\s+/.test(trimmed)) {
+          let content = trimmed.replace(/^[\*\-\•]\s+/, "");
+          let escaped = escapeHtml(content);
+          // Convert **term** to <strong class="font-semibold text-on-surface">term</strong>
+          escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-on-surface">$1</strong>');
+          // Strip lone asterisks
+          escaped = escaped.replace(/\*([^\*]+)\*/g, '$1');
+          processed.push(`<div class="flex items-start gap-2 ml-1 my-0.5"><span class="text-secondary select-none">•</span><span>${escaped}</span></div>`);
+          continue;
+        }
+
+        // 3. Handle numbered lists (1. or 2.)
+        const numMatch = trimmed.match(/^(\d+[\.\)])\s+(.*)/);
+        if (numMatch) {
+          const num = numMatch[1];
+          let content = numMatch[2];
+          let escaped = escapeHtml(content);
+          escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-on-surface">$1</strong>');
+          escaped = escaped.replace(/\*([^\*]+)\*/g, '$1');
+          processed.push(`<div class="flex items-start gap-2 ml-1 my-0.5"><span class="font-code text-on-surface-variant font-semibold select-none">${num}</span><span>${escaped}</span></div>`);
+          continue;
+        }
+
+        // 4. Regular paragraph text
+        if (trimmed === "") {
+          processed.push('<div class="h-1.5"></div>');
+        } else {
+          let escaped = escapeHtml(trimmed);
+          // Convert **bold** to clean bold HTML tags
+          escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-on-surface">$1</strong>');
+          // Strip residual single asterisks that wrap words
+          escaped = escaped.replace(/\*([^\*]+)\*/g, '$1');
+          processed.push(`<p class="my-0.5 leading-relaxed">${escaped}</p>`);
+        }
+      }
+
+      return processed.join("");
     }
   </script>
 </body>

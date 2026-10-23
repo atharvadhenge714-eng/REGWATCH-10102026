@@ -47,10 +47,12 @@ def web_search(query: str, max_results: int = 5) -> list[dict]:
                     href = title_elem.get("href", "")
                     
                     # Clean DuckDuckGo redirect url if applicable
-                    if href.startswith("/l/?kh="):
+                    if "uddg=" in href:
                         match = re.search(r'uddg=([^&]+)', href)
                         if match:
                             href = urllib.parse.unquote(match.group(1))
+                    elif href.startswith("//"):
+                        href = "https:" + href
                             
                     snippet = snippet_elem.get_text(strip=True)
                     

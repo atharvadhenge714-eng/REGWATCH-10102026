@@ -26,6 +26,7 @@ from services.db_service import (
 )
 from services.diff_engine import compare_regulatory_documents
 from services.report_generator import generate_pdf_report
+from services.chat_service import answer_question
 from agents_pipeline import (
     run_multi_agent_pipeline, run_single_agent_by_id,
     normalize_company_type, ALLOWED_COMPANY_TYPES,
@@ -50,6 +51,12 @@ app.add_middleware(
 )
 
 # Pydantic Schemas
+class ChatRequest(BaseModel):
+    question: str
+    profile_id: Optional[str] = None
+    scope: str = "scan"  # "scan" or "company"
+    focus_gap_id: Optional[str] = None
+
 class ScanRequest(BaseModel):
     company_name: str
     primary_country: str = "India"
@@ -382,6 +389,29 @@ def download_pdf(profile_id: str):
         media_type="application/pdf"
     )
 
+@app.post("/api/chat")
+def chat_endpoint(req: ChatRequest):
+    """Compliance AI chat assistant supporting general mode, single-scan context, gap focus, and company multi-scan history."""
+    if not req.question or not req.question.strip():
+        raise HTTPException(status_code=400, detail="Question cannot be empty.")
+        
+    try:
+        result = answer_question(
+            question=req.question.strip(),
+            profile_id=req.profile_id,
+            scope=req.scope or "scan",
+            focus_gap_id=req.focus_gap_id
+        )
+        return {
+            "success": True,
+            "answer": result.get("answer", ""),
+            "compared_scans": result.get("compared_scans", []),
+            "scope": result.get("scope", req.scope)
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Chat processing failed: {str(e)}")
+
+
 # Serve static web frontend
 if os.path.exists("index.html"):
     @app.get("/", response_class=HTMLResponse)
@@ -391,4 +421,5 @@ if os.path.exists("index.html"):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("server:app", host="127.0.0.1", port=8000, reload=True)
+    port = int(os.environ.get("PORT", 8000))
+    uvicorn.run("server:app", host="0.0.0.0", port=port, reload=True)

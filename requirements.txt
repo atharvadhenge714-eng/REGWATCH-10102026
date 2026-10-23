@@ -1,3 +1,6 @@
+fastapi
+uvicorn[standard]
+pydantic
 groq
 pypdf
 python-dotenv
@@ -5,7 +8,4 @@ chromadb
 requests
 beautifulsoup4
 appwrite
-streamlit
 reportlab
-fastapi
-uvicorn
